@@ -2504,17 +2504,17 @@ class Location extends DataObject {
 					}
 				} else {
 					//Library is open
-					$currentHour = date('H', $today);
-					$openHour = date('H', strtotime($todaysLibraryHours[0]['open']));
-					$closeHour = date('H', strtotime($todaysLibraryHours[sizeof($todaysLibraryHours) - 1]['close']));
+					$currentHour = (int)date('Hi', $today);
+					$openHour = (int)date('Hi', strtotime($todaysLibraryHours[0]['open']));
+					$closeHour = (int)date('Hi', strtotime($todaysLibraryHours[sizeof($todaysLibraryHours) - 1]['close']));
 					if ($closeHour == 0 && $closeHour < $openHour) {
-						$closeHour = 24;
+						$closeHour = 2400;
 					}
 					if ($currentHour < $openHour) {
 						if ($simpleOutput) {
 							$libraryHoursMessage = translate([
-								'text' => 'Open until %1%',
-								1 => Location::getOpenHoursMessage($todaysLibraryHours, true),
+								'text' => 'Closed now. Will be open today from %1%',
+								1 => Location::getOpenHoursMessage($todaysLibraryHours),
 								'isPublicFacing' => true
 							]);
 						} else {
@@ -2525,7 +2525,7 @@ class Location extends DataObject {
 								'isPublicFacing' => true
 							]);
 						}
-					} elseif ($currentHour > $closeHour) {
+					} elseif ($currentHour >= $closeHour) {
 						$tomorrowsLibraryHours = Location::getLibraryHours($locationId, time() + (24 * 60 * 60));
 						if (isset($tomorrowsLibraryHours['closed']) && ($tomorrowsLibraryHours['closed'] === true || $tomorrowsLibraryHours['closed'] == 1)) {
 							if (isset($tomorrowsLibraryHours['closureReason'])) {
